@@ -1,7 +1,7 @@
 <h1 align="center">IconTree for Kotlin</h1>
 
 <p align="center">
-  <b>946 animated icons for Jetpack Compose. Recolorable, searchable, fully offline.</b><br/>
+  <b>946 animated icons (plus 651 duotone variants) for Jetpack Compose. Recolorable, searchable, fully offline.</b><br/>
   One line to render. No network, no API keys, no icon fonts.
 </p>
 
@@ -9,7 +9,7 @@
   <img alt="Android" src="https://img.shields.io/badge/Android-API%2024%2B-3DDC84?logo=android&logoColor=white">
   <img alt="Kotlin" src="https://img.shields.io/badge/Kotlin-2.2-7F52FF?logo=kotlin&logoColor=white">
   <img alt="Compose" src="https://img.shields.io/badge/Jetpack%20Compose-ready-4285F4?logo=jetpackcompose&logoColor=white">
-  <img alt="Icons" src="https://img.shields.io/badge/icons-946-orange">
+  <img alt="Icons" src="https://img.shields.io/badge/icons-946%20%2B%20651%20duotone-orange">
   <img alt="License" src="https://img.shields.io/badge/license-MIT-blue">
   <img alt="Offline" src="https://img.shields.io/badge/network-none-success">
 </p>
@@ -47,7 +47,7 @@ dependencyResolutionManagement {
 
 // app/build.gradle.kts
 dependencies {
-    implementation("com.github.HasibulHasan098:IconTreeKotlin:1.0.0")
+    implementation("com.github.HasibulHasan098:IconTreeKotlin:1.1.0")
 }
 ```
 
@@ -80,6 +80,20 @@ fun SaveAction(onSave: () -> Unit) {
 | `trigger` | `IconTrigger?` | `null` | Start playback from another element (the equivalent of `bindId`) |
 | `resetAfterPlay` | `Boolean` | `true` | Return to frame zero when a one-shot finishes |
 | `modifier` | `Modifier` | `Modifier` | Standard Compose modifier |
+| `type` | `IconType` | `Outline` | `IconType.Outline` or `IconType.Duotone` |
+
+### Duotone icons
+
+651 icons also ship as duotone: the outline stays solid and closed shapes get a 30% opacity fill in the same color. Animation and recoloring work the same way. Icons made of open lines or with only tiny closed shapes are not included; the available IDs are in `duotoneIconIds`.
+
+```kotlin
+Icon(id = "heart", type = IconType.Duotone, size = 32.dp, color = Color(0xFFE5484D), mode = IconMode.Hover)
+
+IconTree.idsFor(IconType.Duotone)                    // IDs available as duotone
+IconTree.search("heart", type = IconType.Duotone)    // search only the duotone set
+```
+
+`IconType.Duotone` with an ID that is not in `duotoneIconIds` renders nothing, so check the list first.
 
 ### Playback modes
 
@@ -129,13 +143,15 @@ The `sample/` module is a gallery that includes search, mode and color switchers
 ```bash
 ./gradlew :icon-tree-animate:testDebugUnitTest   # unit tests
 ./gradlew :icon-tree-animate:assembleRelease     # AAR
-node scripts/generate-registry.js                # after adding or removing files in icons/
+node scripts/generate-registry.js                # after adding or removing files in icons/ or icons-duotone/
+node scripts/convert-icons.js duotone . .        # regenerate duotone from outline (writes ./icons-duotone)
 ```
 
 ## Project layout
 
 ```
 icons/                 source Lottie JSON (one file per icon ID)
+icons-duotone/         duotone variants (651 icons)
 icon-tree-animate/     the library (Compose UI, recolor, search, generated IconIds.kt)
 sample/                demo app
 scripts/               registry generator

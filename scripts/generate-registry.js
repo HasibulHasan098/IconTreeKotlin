@@ -2,11 +2,16 @@ const fs = require("fs");
 const path = require("path");
 
 /**
- * Regenerates IconIds.kt from the icons/ folder. Run after adding or removing icons:
+ * Regenerates IconIds.kt from the icons/ and icons-duotone/ folders. Run after adding or removing icons:
  *   node scripts/generate-registry.js
  */
 const sourceFolder = path.resolve(__dirname, "..", "icons");
 const outFile = path.resolve(__dirname, "..", "icon-tree-animate/src/main/kotlin/com/icontree/animate/IconIds.kt");
+
+const duoFolder = path.resolve(__dirname, "..", "icons-duotone");
+const duoNames = fs.existsSync(duoFolder)
+  ? fs.readdirSync(duoFolder).filter((f) => f.endsWith(".json")).sort().map((f) => f.replace(/(\.json)+$/, "")).filter(Boolean)
+  : [];
 
 const names = fs.readdirSync(sourceFolder).filter((f) => f.endsWith(".json")).sort()
   .map((f) => f.replace(/(\.json)+$/, "")).filter(Boolean);
@@ -21,5 +26,10 @@ package com.icontree.animate
 val iconIds: List<String> = listOf(
 ${names.map((n) => `    "${esc(n)}",`).join("\n")}
 )
+
+/** Every icon ID that also ships as a duotone variant, sorted. */
+val duotoneIconIds: List<String> = listOf(
+${duoNames.map((n) => `    "${esc(n)}",`).join("\n")}
+)
 `);
-console.log(`Wrote ${names.length} icon ids`);
+console.log(`Wrote ${names.length} icon ids, ${duoNames.length} duotone ids`);

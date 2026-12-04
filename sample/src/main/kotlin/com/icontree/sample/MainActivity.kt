@@ -34,6 +34,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.icontree.animate.Icon
 import com.icontree.animate.IconMode
+import com.icontree.animate.IconType
 import com.icontree.animate.IconTree
 import com.icontree.animate.iconIds
 import com.icontree.animate.rememberIconTrigger
@@ -61,15 +62,21 @@ private fun Gallery() {
     var clicks by remember { mutableStateOf(0) }
     val trigger = rememberIconTrigger()
 
-    val ids = remember(query) { if (query.isBlank()) iconIds else IconTree.search(query) }
+    var type by remember { mutableStateOf(IconType.Outline) }
+    val ids = remember(query, type) { if (query.isBlank()) IconTree.idsFor(type) else IconTree.search(query, type) }
 
     Column(Modifier.fillMaxSize().padding(horizontal = 12.dp).padding(top = 40.dp)) {
-        Text("icon-tree-animate · ${iconIds.size} icons", fontSize = 18.sp)
+        Text("icon-tree-animate · ${IconTree.idsFor(type).size} ${type.name} icons", fontSize = 18.sp)
         OutlinedTextField(
             value = query, onValueChange = { query = it }, singleLine = true,
             label = { Text("Search (e.g. \"arrow right\" or \"heart,star\")") },
             modifier = Modifier.fillMaxWidth(),
         )
+        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            IconType.entries.forEach {
+                FilterChip(selected = type == it, onClick = { type = it }, label = { Text(it.name) })
+            }
+        }
         Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             IconMode.entries.forEach {
                 FilterChip(selected = mode == it, onClick = { mode = it }, label = { Text(it.name) })
@@ -99,7 +106,7 @@ private fun Gallery() {
         ) {
             items(ids, key = { it }) { id ->
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                    Icon(id = id, size = size.dp, color = color, mode = mode)
+                    Icon(id = id, size = size.dp, color = color, mode = mode, type = type)
                     Text(id, fontSize = 10.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
             }

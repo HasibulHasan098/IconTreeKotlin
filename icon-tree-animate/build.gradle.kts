@@ -6,7 +6,7 @@ plugins {
 }
 
 group = "com.icontree"
-version = "1.0.0" 
+version = "1.1.0"
 
 // The icon JSON files live once, in the repo-root icons/ folder. They are
 // copied into the library's assets at build time so the AAR ships the full set.
@@ -14,6 +14,10 @@ val iconSourceDir = rootProject.file("icons")
 val syncIconAssets by tasks.registering(Sync::class) {
     from(iconSourceDir) { include("*.json") }
     into(layout.buildDirectory.dir("generated/iconAssets/icontree"))
+}
+val syncDuotoneAssets by tasks.registering(Sync::class) {
+    from(rootProject.file("icons-duotone")) { include("*.json") }
+    into(layout.buildDirectory.dir("generated/iconAssets/icontree-duotone"))
 }
 
 android {
@@ -42,9 +46,9 @@ android {
 }
 
 tasks.matching { it.name.startsWith("merge") && it.name.endsWith("Assets") }
-    .configureEach { dependsOn(syncIconAssets) }
+    .configureEach { dependsOn(syncIconAssets, syncDuotoneAssets) }
 tasks.matching { it.name.contains("Lint", ignoreCase = true) }
-    .configureEach { dependsOn(syncIconAssets) }
+    .configureEach { dependsOn(syncIconAssets, syncDuotoneAssets) }
 
 dependencies {
     val composeBom = platform("androidx.compose:compose-bom:2025.09.00")

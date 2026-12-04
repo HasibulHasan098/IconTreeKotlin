@@ -79,6 +79,7 @@ fun rememberIconTrigger(): IconTrigger = remember { IconTrigger() }
  * @param onClick callback for [IconMode.OnClick] playback.
  * @param trigger external trigger for [IconMode.OnClick] playback (npm `bindId`).
  * @param resetAfterPlay return to the first frame after a one-shot playback completes.
+ * @param type [IconType.Outline] (default) or [IconType.Duotone]; duotone IDs are in [duotoneIconIds].
  */
 @Composable
 fun Icon(
@@ -90,6 +91,7 @@ fun Icon(
     onClick: (() -> Unit)? = null,
     trigger: IconTrigger? = null,
     resetAfterPlay: Boolean = true,
+    type: IconType = IconType.Outline,
 ) {
     val resolved = if (color == Color.Unspecified) LocalContentColor.current else color
     val argb = resolved.toArgb() or 0xFF000000.toInt()
@@ -97,7 +99,7 @@ fun Icon(
     // Parsed once per icon and cached by Lottie; recoloring is a cheap dynamic property, so a
     // color change never re-reads or re-parses the animation JSON.
     val composition by rememberLottieComposition(
-        LottieCompositionSpec.Asset("${IconTree.ASSET_DIR}/$id.json")
+        LottieCompositionSpec.Asset(IconTree.assetPath(id, type))
     )
     val dynamicProperties = rememberLottieDynamicProperties(
         rememberLottieDynamicProperty(LottieProperty.COLOR, argb, "**"),
